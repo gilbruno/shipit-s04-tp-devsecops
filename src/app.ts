@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import pg from "pg";
 import { InMemoryTaskRepository, type TaskRepository } from "./tasks.js";
 
 export const VERSION = process.env.APP_VERSION ?? "dev";
@@ -10,6 +11,13 @@ export function buildApp(repo: TaskRepository = new InMemoryTaskRepository()) {
   app.get("/version", async () => ({ version: VERSION }));
 
   app.get("/tasks", async () => repo.list());
+
+  const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+  app.get<{ Querystring: { title?: string } }>("/search", async (req) => {
+    const title = req.query.title ?? "";
+    const sql = "SELECT id, title, done FROM tasks WHERE title = '" + title + "'";
+    return (await pool.query(sql)).rows;
+  });
 
   app.post<{ Body: { title?: string } }>("/tasks", async (req, reply) => {
     const title = req.body?.title?.trim();
