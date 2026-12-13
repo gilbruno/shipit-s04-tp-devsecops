@@ -15,8 +15,8 @@ export function buildApp(repo: TaskRepository = new InMemoryTaskRepository()) {
   const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
   app.get<{ Querystring: { title?: string } }>("/search", async (req) => {
     const title = req.query.title ?? "";
-    const sql = "SELECT id, title, done FROM tasks WHERE title = '" + title + "'";
-    return (await pool.query(sql)).rows;
+    const sql = "SELECT id, title, done FROM tasks WHERE title = $1";
+    return (await pool.query(sql, [title])).rows;
   });
 
   app.post<{ Body: { title?: string } }>("/tasks", async (req, reply) => {
