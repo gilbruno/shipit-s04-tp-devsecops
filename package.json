@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "fastify": "^5.12.8",
-    "lodash": "4.17.20",
+    "lodash": "4.18.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
